@@ -1,20 +1,20 @@
-✔ every local asset referenced by index.html exists (5.247187ms)
-✔ main entry imports only existing modules (1.13375ms)
-✔ the game is offline and dependency-free (5.672552ms)
-✔ the board defines exactly ten snakes and ten ladders (3.875834ms)
-✔ board data is valid and never loops (9.866719ms)
-✔ dice is always 1..6 (0.524323ms)
-✔ createGame validates player count and marks the computer opponent (1.326459ms)
-✔ a normal roll moves the player and passes the turn (1.423021ms)
-✔ ladders go up and snakes go down (1.799948ms)
-✔ landing on a ladder or snake performs the jump in one roll (0.735052ms)
-✔ you must land exactly on 100 to win (0.690208ms)
-✔ ladder to 98 then a small roll can win (0.593073ms)
-✔ turns rotate and stop after a winner (0.956771ms)
-✔ the board numbers cover 1..100 once in boustrophedon order (1.300521ms)
-✔ cell centers stay inside the board and mirror rows (0.667864ms)
-✔ movePath walks forward and backward step by step (0.632188ms)
-✔ history records every roll with its jump (0.626302ms)
+✔ every local asset referenced by index.html exists (7.626823ms)
+✔ main entry imports only existing modules (1.554636ms)
+✔ the game is offline and dependency-free (5.80776ms)
+✔ the board defines exactly ten snakes and ten ladders (3.694947ms)
+✔ board data is valid and never loops (10.877292ms)
+✔ dice is always 1..6 (0.635625ms)
+✔ createGame validates player count and marks the computer opponent (1.637552ms)
+✔ a normal roll moves the player and passes the turn (1.563386ms)
+✔ ladders go up and snakes go down (2.093854ms)
+✔ landing on a ladder or snake performs the jump in one roll (0.812708ms)
+✔ you must land exactly on 100 to win (0.795989ms)
+✔ ladder to 98 then a small roll can win (0.581511ms)
+✔ turns rotate and stop after a winner (1.113855ms)
+✔ the board numbers cover 1..100 once in boustrophedon order (1.509218ms)
+✔ cell centers stay inside the board and mirror rows (0.733906ms)
+✔ movePath walks forward and backward step by step (0.688698ms)
+✔ history records every roll with its jump (0.515417ms)
 ℹ tests 17
 ℹ suites 0
 ℹ pass 17
@@ -22,5 +22,5 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 540.741093
+ℹ duration_ms 531.305624
 
