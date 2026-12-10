@@ -15,7 +15,10 @@
     <div id="app">
       <header class="topbar">
         <h1><span aria-hidden="true">🌴</span> ماجراجویی جنگل</h1>
-        <button id="sound" class="icon-btn" type="button" aria-label="قطع یا وصل صدا" aria-pressed="false">🔊</button>
+        <div class="top-actions">
+          <button id="menu" class="icon-btn" type="button" aria-label="منوی بازی" aria-expanded="false">☰</button>
+          <button id="sound" class="icon-btn" type="button" aria-label="قطع یا وصل صدا" aria-pressed="false">🔊</button>
+        </div>
       </header>
 
       <main class="layout">
@@ -36,9 +39,11 @@
 
           <ol id="log" class="log" aria-live="polite"></ol>
 
-          <div class="panel-actions">
-            <button id="restart" class="ghost-btn" type="button">↺ شروع دوباره</button>
-            <button id="settings" class="ghost-btn" type="button">⚙️ تنظیمات</button>
+          <div class="panel-more" id="panel-more" hidden>
+            <div class="panel-actions">
+              <button id="restart" class="ghost-btn" type="button">↺ شروع دوباره</button>
+              <button id="settings" class="ghost-btn" type="button">⚙️ تنظیمات</button>
+            </div>
           </div>
         </aside>
       </main>

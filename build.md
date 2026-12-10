@@ -1,8 +1,8 @@
 # ساخت خروجی
 
 - دستور: `npm pack --silent -> dist/jungle-snakes-3d-1.0.1.tgz`
-- زمان: 2026-12-10T18:51:59.425Z
+- زمان: 2026-12-10T21:18:44.236Z
 
 | فایل | بایت | sha256 |
 |---|---|---|
-| dist/jungle-snakes-3d-1.0.1.tgz | 470605 | 0bc65f690187a10c904171a61f763871b1f2e62b63fc3045cbb1a66827b2a6c6 |
+| dist/jungle-snakes-3d-1.0.1.tgz | 473221 | bee7863945185e69ab956769c73fcc3451e4f5ea95d64c74d4a3ed20a84b6dab |

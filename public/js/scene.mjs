@@ -75,6 +75,7 @@ export function createJungle(container) {
   buildAmbientCreatures(scene);
   const dice = buildDice(scene);
   const fireflies = buildFireflies(scene);
+  const leaves = buildLeaves(scene);
 
   const characters = new Map();
   const tweens = [];
@@ -255,6 +256,7 @@ export function createJungle(container) {
       entry.position = cell;
     }
     playAction(entry, 'idle');
+    burst(entry.group.position);
   }
 
   async function jumpTo(id, target, type) {
@@ -272,6 +274,7 @@ export function createJungle(container) {
     });
     entry.position = target;
     playAction(entry, 'idle');
+    burst(entry.group.position);
   }
 
   async function rollDice(value) {
@@ -290,6 +293,46 @@ export function createJungle(container) {
     });
     dice.cube.rotation.copy(target);
     rolling = false;
+  }
+
+  function burst(at) {
+    const group = new THREE.Group();
+    group.position.copy(at);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.16, 0.22, 24),
+      new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    group.add(ring);
+    const sparks = [];
+    for (let i = 0; i < 12; i += 1) {
+      const spark = new THREE.Mesh(
+        new THREE.SphereGeometry(0.035, 5, 5),
+        new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffe066 : 0x7ee08a, transparent: true })
+      );
+      const angle = (i / 12) * Math.PI * 2;
+      spark.userData.velocity = new THREE.Vector3(Math.cos(angle) * 0.9, 0.9 + Math.random() * 0.6, Math.sin(angle) * 0.9);
+      group.add(spark);
+      sparks.push(spark);
+    }
+    scene.add(group);
+    tweens.push({
+      start: performance.now(),
+      duration: 650,
+      update: (k) => {
+        ring.scale.setScalar(1 + k * 3.2);
+        ring.material.opacity = 0.9 * (1 - k);
+        for (const spark of sparks) {
+          spark.position.addScaledVector(spark.userData.velocity, 0.016);
+          spark.userData.velocity.y -= 0.06;
+          spark.material.opacity = 1 - k;
+        }
+      },
+      resolve: () => {
+        scene.remove(group);
+        disposeObject(group);
+      }
+    });
   }
 
   function celebrate(id) {
@@ -362,6 +405,21 @@ export function createJungle(container) {
       fireflies.rotation.y = t * 0.02;
       for (const child of fireflies.children) {
         child.material.opacity = 0.35 + Math.sin(t * 2 + child.position.x) * 0.25;
+      }
+      for (const flame of board.flames) {
+        const flicker = 0.85 + Math.sin(t * 9 + flame.position.x * 3) * 0.15;
+        flame.scale.set(1, 1.5 * flicker, 1);
+        flame.material.emissiveIntensity = 1.3 + flicker * 0.6;
+      }
+      for (const material of board.specials) {
+        material.emissiveIntensity = 0.2 + (Math.sin(t * 2.2) + 1) * 0.18;
+      }
+      for (const leaf of leaves.children) {
+        leaf.userData.phase += delta * leaf.userData.speed;
+        leaf.position.y = 5.8 - (leaf.userData.phase % 5.8);
+        leaf.position.x = leaf.userData.baseX + Math.sin(t * 0.6 + leaf.userData.phase) * 0.7;
+        leaf.rotation.z += delta * 0.9;
+        leaf.rotation.x += delta * 0.6;
       }
       if (!rolling && dice.cube) dice.cube.rotation.y += 0.002;
     }
@@ -513,6 +571,7 @@ function buildBoard(scene) {
   }
 
   // corner torches
+  const flames = [];
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.1, 8), MAT(0x6b4226));
     pole.position.set(sx * (BOARD_HALF + 0.35), 0.55, sz * (BOARD_HALF + 0.35));
@@ -525,13 +584,14 @@ function buildBoard(scene) {
     flame.scale.y = 1.5;
     flame.position.set(sx * (BOARD_HALF + 0.35), 1.2, sz * (BOARD_HALF + 0.35));
     group.add(flame);
+    flames.push(flame);
   }
 
   const materials = {
     moss: MAT(0x6fae4f),
     earth: MAT(0xc8a165),
-    snake: MAT(0x3f7d4f),
-    ladder: MAT(0xd9a441),
+    snake: MAT(0x3f7d4f, { emissive: 0x2f8f4e, emissiveIntensity: 0.25 }),
+    ladder: MAT(0xd9a441, { emissive: 0xffb703, emissiveIntensity: 0.25 }),
     goal: MAT(0xffc837, { emissive: 0xffb703, emissiveIntensity: 0.35 })
   };
   const tileGeo = new THREE.BoxGeometry(TILE - 0.06, 0.14, TILE - 0.06);
@@ -551,7 +611,7 @@ function buildBoard(scene) {
   group.add(numbers);
 
   scene.add(group);
-  return { group, tiles: 100 };
+  return { group, tiles: 100, flames, specials: [materials.snake, materials.ladder, materials.goal] };
 }
 
 function createNumbersPlane() {
@@ -765,8 +825,23 @@ function pipTexture(value) {
   return texture;
 }
 
-function buildFireflies(scene) {
+function buildLeaves(scene) {
   const group = new THREE.Group();
+  const colors = [0x7bd389, 0xa8e6a1, 0xffd166, 0x63c76a];
+  for (let i = 0; i < 26; i += 1) {
+    const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.09), new THREE.MeshBasicMaterial({ color: colors[i % colors.length], side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+    leaf.userData.baseX = (Math.random() - 0.5) * 15;
+    leaf.userData.phase = Math.random() * 5.8;
+    leaf.userData.speed = 0.25 + Math.random() * 0.4;
+    leaf.position.set(leaf.userData.baseX, Math.random() * 5, (Math.random() - 0.5) * 12);
+    leaf.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+    group.add(leaf);
+  }
+  scene.add(group);
+  return group;
+}
+
+function buildFireflies(scene) {  const group = new THREE.Group();
   let seed = 11;
   const rand = () => {
     seed = (seed * 9301 + 49297) % 233280;

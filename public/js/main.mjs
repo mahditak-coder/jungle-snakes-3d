@@ -6,6 +6,9 @@ const $ = (id) => document.getElementById(id);
 const els = {
   stage: $('stage'),
   turn: $('turn'),
+  menu: $('menu'),
+  panel: document.querySelector('.panel'),
+  panelMore: $('panel-more'),
   diceValue: $('dice-value'),
   roll: $('roll'),
   log: $('log'),
@@ -72,7 +75,8 @@ function updateTurn() {
   const dot = document.createElement('span');
   dot.className = 'turn-dot';
   dot.style.background = player.color;
-  els.turn.append(dot, `نوبت: ${player.emoji} ${player.name}`);
+  els.turn.append(dot, player.emoji);
+  els.turn.setAttribute('aria-label', `نوبت: ${player.name}`);
   els.turn.style.borderColor = player.color;
   setRollEnabled(!player.computer);
   clearTimeout(autoTimer);
@@ -145,6 +149,11 @@ function startGame() {
 }
 
 els.roll.addEventListener('click', doRoll);
+els.menu.addEventListener('click', () => {
+  const open = els.panel.classList.toggle('is-open');
+  els.menu.setAttribute('aria-expanded', String(open));
+  els.panelMore.hidden = !open;
+});
 els.startButton.addEventListener('click', startGame);
 els.again.addEventListener('click', startGame);
 els.change.addEventListener('click', () => {

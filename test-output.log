@@ -1,23 +1,23 @@
-✔ every local asset referenced by index.html exists (7.00125ms)
-✔ main entry imports only existing modules (2.236614ms)
-✔ the game is offline and dependency-free (6.911406ms)
-✔ the board defines exactly ten snakes and ten ladders (4.210937ms)
-✔ the animated Fox asset is a valid GLB with skins and the clips we play (4.603281ms)
-✔ the GLTF loader modules are vendored (1.510729ms)
-✔ static server serves the game and hardens path handling (672.151614ms)
-✔ board data is valid and never loops (12.648281ms)
-✔ dice is always 1..6 (0.766041ms)
-✔ createGame validates player count and marks the computer opponent (1.950208ms)
-✔ a normal roll moves the player and passes the turn (1.764948ms)
-✔ ladders go up and snakes go down (2.375469ms)
-✔ landing on a ladder or snake performs the jump in one roll (1.052031ms)
-✔ you must land exactly on 100 to win (0.903802ms)
-✔ ladder to 98 then a small roll can win (0.782969ms)
-✔ turns rotate and stop after a winner (1.401458ms)
-✔ the board numbers cover 1..100 once in boustrophedon order (1.756303ms)
-✔ cell centers stay inside the board and mirror rows (0.811927ms)
-✔ movePath walks forward and backward step by step (0.648802ms)
-✔ history records every roll with its jump (0.552292ms)
+✔ every local asset referenced by index.html exists (7.434531ms)
+✔ main entry imports only existing modules (7.782553ms)
+✔ the game is offline and dependency-free (2.627031ms)
+✔ the board defines exactly ten snakes and ten ladders (4.659687ms)
+✔ the animated Fox asset is a valid GLB with skins and the clips we play (2.858489ms)
+✔ the GLTF loader modules are vendored (2.152708ms)
+✔ static server serves the game and hardens path handling (663.346301ms)
+✔ board data is valid and never loops (8.6775ms)
+✔ dice is always 1..6 (0.668542ms)
+✔ createGame validates player count and marks the computer opponent (1.741041ms)
+✔ a normal roll moves the player and passes the turn (1.776042ms)
+✔ ladders go up and snakes go down (2.188125ms)
+✔ landing on a ladder or snake performs the jump in one roll (0.816146ms)
+✔ you must land exactly on 100 to win (0.83776ms)
+✔ ladder to 98 then a small roll can win (0.631823ms)
+✔ turns rotate and stop after a winner (1.323125ms)
+✔ the board numbers cover 1..100 once in boustrophedon order (1.66974ms)
+✔ cell centers stay inside the board and mirror rows (0.940313ms)
+✔ movePath walks forward and backward step by step (0.727292ms)
+✔ history records every roll with its jump (0.622448ms)
 ℹ tests 20
 ℹ suites 0
 ℹ pass 20
@@ -25,5 +25,5 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1390.417968
+ℹ duration_ms 1444.266822
 
