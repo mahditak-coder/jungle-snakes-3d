@@ -1,0 +1,11 @@
+{
+  "builtAt": "2026-12-10T17:13:17.856Z",
+  "command": "npm pack --silent -> dist/jungle-snakes-3d-1.0.0.tgz",
+  "artifacts": [
+    {
+      "file": "dist/jungle-snakes-3d-1.0.0.tgz",
+      "sha256": "e3ea272b2bf2be0ac5988d73298795b70189c5bf46b9067d51f3058a9d2dbd91",
+      "bytes": 191461
+    }
+  ]
+}

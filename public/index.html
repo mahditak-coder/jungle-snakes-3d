@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#102a1c" />
+    <meta name="description" content="مار و پله سه‌بعدی جنگلی برای کودکان با چهار حیوان قهرمان، تاس سه‌بعدی و گرافیک هیجان‌انگیز." />
+    <title>ماجراجویی جنگل | مار و پله سه‌بعدی</title>
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <h1><span aria-hidden="true">🌴</span> ماجراجویی جنگل</h1>
+        <button id="sound" class="icon-btn" type="button" aria-label="قطع یا وصل صدا" aria-pressed="false">🔊</button>
+      </header>
+
+      <main class="layout">
+        <section class="stage-wrap" aria-label="صحنه سه‌بعدی بازی">
+          <div id="stage" class="stage"></div>
+        </section>
+
+        <aside class="panel">
+          <div id="turn" class="turn" role="status"></div>
+
+          <div class="dice-area">
+            <div class="dice-readout">
+              <span class="dice-label">تاس</span>
+              <strong id="dice-value">؟</strong>
+            </div>
+            <button id="roll" class="roll-btn" type="button">🎲 تاس بریز</button>
+          </div>
+
+          <ol id="log" class="log" aria-live="polite"></ol>
+
+          <div class="panel-actions">
+            <button id="restart" class="ghost-btn" type="button">↺ شروع دوباره</button>
+            <button id="settings" class="ghost-btn" type="button">⚙️ تنظیمات</button>
+          </div>
+        </aside>
+      </main>
+
+      <div id="start" class="overlay">
+        <div class="panel-card">
+          <p class="kicker">مار و پله سه‌بعدی</p>
+          <h2>🌴 چهار قهرمان جنگل</h2>
+          <p>تاس بریز، از وینه‌ها بالا برو، از مارها فرار کن و دقیقاً به معبد خانه ۱۰۰ برس!</p>
+
+          <ul class="heroes" role="list">
+            <li><span class="hero-emoji">🐯</span><span>ببر</span></li>
+            <li><span class="hero-emoji">🐵</span><span>میمون</span></li>
+            <li><span class="hero-emoji">🐘</span><span>فیل</span></li>
+            <li><span class="hero-emoji">🦜</span><span>طوطی</span></li>
+          </ul>
+
+          <fieldset class="choice">
+            <legend>چند بازیکن؟</legend>
+            <div class="segmented" id="players-choice">
+              <button type="button" data-players="2" aria-pressed="true">۲ نفر</button>
+              <button type="button" data-players="3" aria-pressed="false">۳ نفر</button>
+              <button type="button" data-players="4" aria-pressed="false">۴ نفر</button>
+            </div>
+          </fieldset>
+
+          <label class="computer">
+            <input id="computer" type="checkbox" />
+            <span>بازیکن دوم کامپیوتر باشد 🤖</span>
+          </label>
+
+          <button id="start-button" class="primary-btn" type="button">شروع ماجراجویی</button>
+        </div>
+      </div>
+
+      <div id="win" class="overlay" hidden>
+        <div class="panel-card win-card">
+          <p class="kicker">پایان ماجراجویی</p>
+          <h2 id="winner-title">🎉 برنده شد!</h2>
+          <p id="winner-text"></p>
+          <div class="win-actions">
+            <button id="again-button" class="primary-btn" type="button">دوباره بازی</button>
+            <button id="change-button" class="ghost-btn" type="button">تغییر تنظیمات</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./js/main.mjs"></script>
+  </body>
+</html>
