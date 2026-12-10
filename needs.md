@@ -75,6 +75,6 @@
 
 - `npm test` دوباره در همین محیط اجرا شد: **۱۷ تست، ۱۷ پاس، ۰ خطا** (`test/unit` منطق + `test/integration` دارایی‌ها و آفلاین بودن).
 - پیاده‌سازی موجود: `public/js/logic.mjs` (۱۴۴ خط)، `scene.mjs` (۷۵۹ خط)، `main.mjs` (۱۸۶ خط)، `audio.mjs` (۶۱ خط)، `public/css/style.css` (۳۹۶ خط).
-- بسته ساخت `dist/jungle-snakes-3d-1.0.0.tgz` با `sha256` برابر `340d77bf4c07814f4143891ee7605c1aeb41ce3281b61e730edf57a6df6a6da7` مطابق `SHA256SUMS` و `build-report.json`.
+- بسته ساخت `dist/jungle-snakes-3d-1.0.1.tgz` با `sha256` برابر `6c922327e3ce4e75b7beb18af9c85274082d3366891fcae87890814a0e55056b` مطابق `SHA256SUMS` و `build-report.json`.
 
 **نتیجه تحلیل:** همه نیازهای سطح کاربر در نسخه موجود پوشش داده شده‌اند؛ کار بعدی تأیید بصری در مرورگر واقعی و بازارسنجی است، نه بازنویسی محصول.

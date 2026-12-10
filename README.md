@@ -5,7 +5,7 @@
 ## اجرا
 
 ```bash
-npm start                 # http://127.0.0.1:4179
+npm start                 # http://127.0.0.1:4174
 # یا از داشبورد شرکت:
 node bin/company.mjs serve --port 4123
 # http://127.0.0.1:4123/preview/prj_3a76dd87c6a64e82/

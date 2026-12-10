@@ -1,4 +1,6 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
+import { clone as cloneSkeleton } from '../vendor/utils/SkeletonUtils.js';
 import { SNAKES, LADDERS, cellCenter, PLAYER_COLORS } from './logic.mjs';
 
 const TILE = 1.1;
@@ -70,15 +72,28 @@ export function createJungle(container) {
   const snakes = buildSnakes(scene);
   const ladders = buildLadders(scene);
   buildTemple(scene);
+  buildAmbientCreatures(scene);
   const dice = buildDice(scene);
   const fireflies = buildFireflies(scene);
 
   const characters = new Map();
   const tweens = [];
   const clock = new THREE.Clock();
+  let foxTemplate = null;
+  let lastCharacterList = [];
+  new GLTFLoader()
+    .loadAsync(new URL('../assets/models/Fox.glb', import.meta.url).href)
+    .then((gltf) => {
+      foxTemplate = gltf;
+      if (lastCharacterList.length) setCharacters(lastCharacterList);
+    })
+    .catch((error) => console.warn('[3D] Fox model failed, using procedural animals:', error.message));
   // Automation mode (?fast=1): resolve animation tweens immediately so DOM
   // checks can verify the game wiring without waiting for frames.
   const fast = new URLSearchParams(window.location.search).get('fast') === '1';
+  // Users who ask their OS for less motion get short functional tweens and no
+  // decorative idle/camera motion; the game itself keeps all its feedback.
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   let disposed = false;
   let rolling = false;
 
@@ -109,26 +124,62 @@ export function createJungle(container) {
       update(1);
       return Promise.resolve();
     }
-    return new Promise((resolve) => tweens.push({ start: performance.now(), duration, update, resolve }));
+    const ms = reduceMotion ? Math.min(duration, 80) : duration;
+    return new Promise((resolve) => tweens.push({ start: performance.now(), duration: ms, update, resolve }));
   }
 
   function charEntry(id) {
     return characters.get(id);
   }
 
+  const FOX_TINTS = [0xffffff, 0xc9f2d2, 0xcfe2ff, 0xffe8a8];
+
   function setCharacters(list) {
+    lastCharacterList = list;
+    const previousPositions = new Map([...characters].map(([id, entry]) => [id, entry.position || 0]));
     for (const entry of characters.values()) {
       scene.remove(entry.group);
       disposeObject(entry.group);
     }
     characters.clear();
     list.forEach((character, index) => {
-      const group = buildAnimal(character.animal || index);
+      let group;
+      let mixer = null;
+      let actions = null;
+      if (foxTemplate) {
+        group = cloneSkeleton(foxTemplate.scene);
+        const box = new THREE.Box3().setFromObject(group);
+        const size = box.getSize(new THREE.Vector3());
+        const scale = 0.95 / Math.max(size.y, 0.001);
+        group.scale.setScalar(scale);
+        const scaled = new THREE.Box3().setFromObject(group);
+        group.position.y -= scaled.min.y;
+        const tint = new THREE.Color(FOX_TINTS[index % FOX_TINTS.length]);
+        group.traverse((node) => {
+          if (!node.isMesh) return;
+          node.castShadow = true;
+          node.material = node.material.clone();
+          if (node.material.color) node.material.color.multiply(tint);
+        });
+        mixer = new THREE.AnimationMixer(group);
+        const clips = Object.fromEntries(foxTemplate.animations.map((clip) => [clip.name, clip]));
+        const idleClip = clips.Survey || foxTemplate.animations[0];
+        const walkClip = clips.Walk || idleClip;
+        const runClip = clips.Run || walkClip;
+        actions = {
+          idle: mixer.clipAction(idleClip),
+          walk: mixer.clipAction(walkClip),
+          run: mixer.clipAction(runClip)
+        };
+        actions.idle.play();
+      } else {
+        group = buildAnimal(character.animal || index);
+        group.scale.setScalar(1.25);
+        group.traverse((node) => {
+          if (node.isMesh) node.castShadow = true;
+        });
+      }
       group.userData.id = character.id;
-      group.scale.setScalar(1.25);
-      group.traverse((node) => {
-        if (node.isMesh) node.castShadow = true;
-      });
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(0.34, 0.035, 8, 28),
         new THREE.MeshStandardMaterial({ color: PLAYER_COLORS[index % 4], emissive: PLAYER_COLORS[index % 4], emissiveIntensity: 0.5 })
@@ -137,9 +188,30 @@ export function createJungle(container) {
       ring.position.y = 0.02;
       group.add(ring);
       scene.add(group);
-      characters.set(character.id, { group, ring, index, legs: group.userData.legs || [], head: group.userData.head, tail: group.userData.tail, phase: index * 1.7 });
+      characters.set(character.id, {
+        group,
+        ring,
+        index,
+        mixer,
+        actions,
+        position: previousPositions.get(character.id) || 0,
+        legs: group.userData.legs || [],
+        head: group.userData.head,
+        tail: group.userData.tail,
+        phase: index * 1.7
+      });
     });
     placeAll();
+  }
+
+  function playAction(entry, name) {
+    if (!entry?.actions) return;
+    const next = entry.actions[name];
+    if (!next) return;
+    for (const action of Object.values(entry.actions)) {
+      if (action !== next && action.isRunning()) action.fadeOut(0.15);
+    }
+    next.reset().fadeIn(0.15).play();
   }
 
   function placeAll(positions = null) {
@@ -170,6 +242,7 @@ export function createJungle(container) {
   async function hopPath(id, path) {
     const entry = charEntry(id);
     if (!entry) return;
+    if (path.length) playAction(entry, 'walk');
     for (const cell of path) {
       const from = entry.group.position.clone();
       const to = tilePosition(cell);
@@ -181,11 +254,13 @@ export function createJungle(container) {
       });
       entry.position = cell;
     }
+    playAction(entry, 'idle');
   }
 
   async function jumpTo(id, target, type) {
     const entry = charEntry(id);
     if (!entry) return;
+    playAction(entry, 'run');
     const from = entry.group.position.clone();
     const to = tilePosition(target);
     const offset = slot(entry.index);
@@ -196,6 +271,7 @@ export function createJungle(container) {
       entry.group.position.y = 0.2 + (type === 'snake' ? Math.sin(Math.PI * t) * -0.05 + wave : t * 0.2 + Math.sin(Math.PI * t) * 0.45);
     });
     entry.position = target;
+    playAction(entry, 'idle');
   }
 
   async function rollDice(value) {
@@ -228,7 +304,7 @@ export function createJungle(container) {
       scene.add(mesh);
       tweens.push({
         start: performance.now(),
-        duration: 1400,
+        duration: reduceMotion ? 200 : 1400,
         update: (t) => {
           mesh.position.addScaledVector(mesh.userData.vel, 0.016);
           mesh.userData.vel.y -= 0.12;
@@ -246,16 +322,17 @@ export function createJungle(container) {
   function animate() {
     if (disposed) return;
     requestAnimationFrame(animate);
-    const t = clock.getElapsedTime();
+    const delta = clock.getDelta();
+    const t = clock.elapsedTime;
     const now = performance.now();
 
     if (!introDone) {
-      const k = Math.min(1, (now - introStart) / 2400);
+      const k = reduceMotion ? 1 : Math.min(1, (now - introStart) / 2400);
       const eased = 1 - Math.pow(1 - k, 3);
       camera.position.lerpVectors(introFrom, camBase, eased);
       camera.lookAt(0, 0.2, 0);
       if (k >= 1) introDone = true;
-    } else {
+    } else if (!reduceMotion) {
       camera.position.x = camBase.x + Math.sin(t * 0.25) * 0.2;
       camera.position.y = camBase.y + Math.sin(t * 0.35) * 0.08;
       camera.lookAt(0, 0.2, 0);
@@ -271,22 +348,23 @@ export function createJungle(container) {
       }
     }
 
-    for (const entry of characters.values()) {
-      entry.group.position.y += 0;
-      entry.group.rotation.z = Math.sin(t * 2 + entry.phase) * 0.03;
-      if (entry.head) entry.head.rotation.y = Math.sin(t * 1.4 + entry.phase) * 0.18;
-      if (entry.tail) entry.tail.rotation.y = Math.sin(t * 3 + entry.phase) * 0.3;
-      entry.legs.forEach((leg, legIndex) => {
-        leg.rotation.x = Math.sin(t * 6 + legIndex) * 0.18;
-      });
-      entry.ring.scale.setScalar(1 + Math.sin(t * 4 + entry.phase) * 0.06);
-    }
+    if (!reduceMotion) {
+      for (const entry of characters.values()) {
+        entry.group.rotation.z = Math.sin(t * 2 + entry.phase) * 0.03;
+        if (entry.head) entry.head.rotation.y = Math.sin(t * 1.4 + entry.phase) * 0.18;
+        if (entry.tail) entry.tail.rotation.y = Math.sin(t * 3 + entry.phase) * 0.3;
+        entry.legs.forEach((leg, legIndex) => {
+          leg.rotation.x = Math.sin(t * 6 + legIndex) * 0.18;
+        });
+        entry.ring.scale.setScalar(1 + Math.sin(t * 4 + entry.phase) * 0.06);
+      }
 
-    fireflies.rotation.y = t * 0.02;
-    for (const child of fireflies.children) {
-      child.material.opacity = 0.35 + Math.sin(t * 2 + child.position.x) * 0.25;
+      fireflies.rotation.y = t * 0.02;
+      for (const child of fireflies.children) {
+        child.material.opacity = 0.35 + Math.sin(t * 2 + child.position.x) * 0.25;
+      }
+      if (!rolling && dice.cube) dice.cube.rotation.y += 0.002;
     }
-    if (!rolling && dice.cube) dice.cube.rotation.y += 0.002;
 
     renderer.render(scene, camera);
   }
@@ -301,10 +379,11 @@ export function createJungle(container) {
         x: Number(entry.group.position.x.toFixed(2)),
         y: Number(entry.group.position.y.toFixed(2)),
         z: Number(entry.group.position.z.toFixed(2)),
-        inView: Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1 && projected.z < 1
+        inView: Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1 && projected.z < 1,
+        model: entry.mixer ? 'animated-glb' : 'procedural'
       };
     });
-    return { characters: chars.length, snakes: snakes.length, ladders: ladders.length, tiles: board.tiles, diceFaces: Object.keys(dice.faces).length, chars };
+    return { characters: chars.length, snakes: snakes.length, ladders: ladders.length, tiles: board.tiles, diceFaces: Object.keys(dice.faces).length, reduceMotion, chars };
   }
 
   function dispose() {
@@ -586,6 +665,26 @@ function buildLadders(scene) {
     }
   });
   return ladders;
+}
+
+function buildAmbientCreatures(scene) {
+  const monkeyHero = monkey();
+  monkeyHero.position.set(-7.4, 0.1, 1.6);
+  monkeyHero.scale.setScalar(1.4);
+  monkeyHero.rotation.y = 0.6;
+  scene.add(monkeyHero);
+
+  const parrotHero = parrot();
+  parrotHero.position.set(6.9, 3.1, -2.6);
+  parrotHero.scale.setScalar(1.7);
+  parrotHero.rotation.y = -0.8;
+  scene.add(parrotHero);
+
+  const elephantHero = elephant();
+  elephantHero.position.set(6.6, 0.05, -5.0);
+  elephantHero.scale.setScalar(1.6);
+  elephantHero.rotation.y = -0.5;
+  scene.add(elephantHero);
 }
 
 function buildTemple(scene) {

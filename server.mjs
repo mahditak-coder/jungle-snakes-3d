@@ -18,10 +18,17 @@ const MIME = {
 
 http
   .createServer((req, res) => {
-    let pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    let pathname;
+    try {
+      pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    } catch {
+      res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' });
+      return res.end('Bad request');
+    }
     if (pathname === '/') pathname = '/index.html';
     const file = path.normalize(path.join(ROOT, pathname));
-    if (!file.startsWith(ROOT)) {
+    const relative = path.relative(ROOT, file);
+    if (relative.startsWith('..') || path.isAbsolute(relative) || pathname.includes('\0')) {
       res.writeHead(403);
       return res.end('Forbidden');
     }

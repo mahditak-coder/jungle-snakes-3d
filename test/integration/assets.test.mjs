@@ -37,3 +37,22 @@ test('the board defines exactly ten snakes and ten ladders', async () => {
   assert.equal(Object.keys(SNAKES).length, 10);
   assert.equal(Object.keys(LADDERS).length, 10);
 });
+
+test('the animated Fox asset is a valid GLB with skins and the clips we play', () => {
+  const buffer = fs.readFileSync(path.join(PUBLIC, 'assets', 'models', 'Fox.glb'));
+  assert.equal(buffer.toString('utf8', 0, 4), 'glTF');
+  const jsonLength = buffer.readUInt32LE(12);
+  const json = JSON.parse(buffer.toString('utf8', 20, 20 + jsonLength));
+  const animationNames = (json.animations || []).map((animation) => animation.name);
+  for (const clip of ['Survey', 'Walk', 'Run']) assert.ok(animationNames.includes(clip), `missing clip ${clip}`);
+  assert.ok((json.skins || []).length >= 1, 'the model must be skinned');
+  assert.ok((json.meshes || []).length >= 1);
+});
+
+test('the GLTF loader modules are vendored', () => {
+  for (const file of ['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js', 'utils/SkeletonUtils.js']) {
+    assert.ok(fs.existsSync(path.join(PUBLIC, 'vendor', file)), `missing ${file}`);
+  }
+  const html = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
+  assert.match(html, /"three"\s*:\s*"\.\/vendor\/three\.module\.min\.js"/, 'import map for bare "three" is required');
+});
