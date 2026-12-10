@@ -1,20 +1,20 @@
-✔ every local asset referenced by index.html exists (5.017032ms)
-✔ main entry imports only existing modules (4.064948ms)
-✔ the game is offline and dependency-free (2.105261ms)
-✔ the board defines exactly ten snakes and ten ladders (3.796093ms)
-✔ board data is valid and never loops (4.965937ms)
-✔ dice is always 1..6 (4.855781ms)
-✔ createGame validates player count and marks the computer opponent (1.356354ms)
-✔ a normal roll moves the player and passes the turn (1.274218ms)
-✔ ladders go up and snakes go down (1.760834ms)
-✔ landing on a ladder or snake performs the jump in one roll (0.644583ms)
-✔ you must land exactly on 100 to win (0.557917ms)
-✔ ladder to 98 then a small roll can win (0.454895ms)
-✔ turns rotate and stop after a winner (0.864844ms)
-✔ the board numbers cover 1..100 once in boustrophedon order (1.16651ms)
-✔ cell centers stay inside the board and mirror rows (0.61224ms)
-✔ movePath walks forward and backward step by step (0.4625ms)
-✔ history records every roll with its jump (0.408646ms)
+✔ every local asset referenced by index.html exists (5.247187ms)
+✔ main entry imports only existing modules (1.13375ms)
+✔ the game is offline and dependency-free (5.672552ms)
+✔ the board defines exactly ten snakes and ten ladders (3.875834ms)
+✔ board data is valid and never loops (9.866719ms)
+✔ dice is always 1..6 (0.524323ms)
+✔ createGame validates player count and marks the computer opponent (1.326459ms)
+✔ a normal roll moves the player and passes the turn (1.423021ms)
+✔ ladders go up and snakes go down (1.799948ms)
+✔ landing on a ladder or snake performs the jump in one roll (0.735052ms)
+✔ you must land exactly on 100 to win (0.690208ms)
+✔ ladder to 98 then a small roll can win (0.593073ms)
+✔ turns rotate and stop after a winner (0.956771ms)
+✔ the board numbers cover 1..100 once in boustrophedon order (1.300521ms)
+✔ cell centers stay inside the board and mirror rows (0.667864ms)
+✔ movePath walks forward and backward step by step (0.632188ms)
+✔ history records every roll with its jump (0.626302ms)
 ℹ tests 17
 ℹ suites 0
 ℹ pass 17
@@ -22,5 +22,5 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 539.366094
+ℹ duration_ms 540.741093
 

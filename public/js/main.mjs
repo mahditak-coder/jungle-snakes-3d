@@ -41,6 +41,8 @@ try {
 
 const params = new URLSearchParams(window.location.search);
 const debugMode = params.get('debug') === '1';
+const urlPlayers = Number(params.get('players'));
+if (urlPlayers >= 2 && urlPlayers <= 4) settings.players = urlPlayers;
 
 function writeDebug(extra = {}) {
   if (!debugMode) return;
