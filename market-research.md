@@ -158,7 +158,7 @@ npm test
 ```
 
 - Node.js `v26.14.0`، npm `12.2.3`.
-- `sha256sum dist/jungle-snakes-3d-1.0.1.tgz` برابر `6c922327e3ce4e75b7beb18af9c85274082d3366891fcae87890814a0e55056b` و مطابق `build-report.json` و `SHA256SUMS`.
+- `sha256sum dist/jungle-snakes-3d-1.0.1.tgz` برابر `0bc65f690187a10c904171a61f763871b1f2e62b63fc3045cbb1a66827b2a6c6` و مطابق `build-report.json` و `SHA256SUMS`.
 - شمارش داده تخته: `snakes 10 ladders 10` (اجرای مستقیم `logic.mjs`).
 - **انجام نشد:** بررسی چشمی در مرورگر واقعی و تست روی دستگاه موبایل؛ به مرحله `review` واگذار می‌شود.
 

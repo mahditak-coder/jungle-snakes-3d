@@ -2,9 +2,9 @@
 
 - **Project ID:** `jungle-snakes-3d-a64e82`
 - **Owner:** architect
-- **مرحله:** `architecture`
+- **مرحله:** `development` (بازبینی معماری؛ سند اولیه در مرحله `architecture`)
 - **تاریخ:** ۱۰ دسامبر ۲۰۲۶
-- **نسخه سند:** 1.0 (as-built، مطابق کد موجود در مخزن)
+- **نسخه سند:** 1.1 (بازبینی development: اصلاح بدهی فنی و شواهد اجرایی در §۲۰)
 - **مراجع:** `request.md`، `product-spec.md`، `feasibility.md`، `differentiation.md`، `README.md`
 - **درخواست مرجع:** بازی مار و پله سه‌بعدی جنگلی هیجان‌انگیز با چهار کاراکتر حیوان سه‌بعدی، تاس سه‌بعدی و حرکت گرافیکی کاراکترها
 
@@ -18,7 +18,7 @@
 - `scene.mjs` لایه رندر Three.js است و یک **facade محدود** (`createJungle`) ارائه می‌دهد؛ orchestrator هرگز با جزئیات صحنه (renderer، material، mesh) سروکار ندارد.
 - `main.mjs` نقش **orchestrator/state holder** را دارد: رویداد DOM، وضعیت بازی، قفل انیمیشن، نوبت ربات و همگام‌سازی صحنه با وضعیت.
 - `audio.mjs` صدا را با Web Audio و بدون فایل صوتی تولید می‌کند.
-- `server.mjs` فقط یک سرور فایل استاتیک ۳۷ خطی با `node:http` است؛ در تولید می‌توان آن را با هر میزبان استاتیک جایگزین کرد.
+- `server.mjs` فقط یک سرور فایل استاتیک ۴۴ خطی با `node:http` است؛ در تولید می‌توان آن را با هر میزبان استاتیک جایگزین کرد.
 
 **ویژگی‌های تعیین‌کننده معماری:** بدون مرحله build، بدون فریم‌ورک، بدون شبکه در زمان اجرا، ES Modules مستقیم، Three.js محلی، و اجرای آفلاین پس از دریافت فایل‌ها. این معماری با محدودیت‌های محیط (Termux/Android، بدون نصب وابستگی) و الزام آفلاین بودن محصول هم‌راستاست.
 
@@ -68,9 +68,9 @@
 | کانتینر | فایل | فناوری | مسئولیت | مقیاس |
 |---|---|---|---|---|
 | اپلیکیشن کلاینت | `public/index.html` + `js/*.mjs` + `css/style.css` | HTML/CSS/ES Modules + Three.js | کل بازی، رندر، صدا، رابط | ~۷۵۴ KB دارایی (۶۷۲ KB آن Three.js) |
-| سرور استاتیک توسعه | `server.mjs` | `node:http` | سرو `public/` روی `127.0.0.1:4174` (پیش‌فرض) | ۳۷ خط، بدون وابستگی |
-| بسته توزیع | `dist/jungle-snakes-3d-1.0.1.tgz` | tgz | تحویل فایل‌ها | `sha256 = 6c922327…5056b` (تأییدشده در این جلسه) |
-| تست | `test/unit`, `test/integration` | `node:test` | اعتبارسنجی منطق و یکپارچگی | ۱۷ تست |
+| سرور استاتیک توسعه | `server.mjs` | `node:http` | سرو `public/` روی `127.0.0.1:4174` (پیش‌فرض) | ۴۴ خط، بدون وابستگی |
+| بسته توزیع | `dist/jungle-snakes-3d-1.0.1.tgz` | tgz | تحویل فایل‌ها | `sha256 = 0bc65f69…a6c6` (تأییدشده در این جلسه) |
+| تست | `test/unit`, `test/integration` | `node:test` | اعتبارسنجی منطق، سرور و یکپارچگی | ۲۰ تست (۱۰ دسامبر ۲۰۲۶) |
 
 **مدل استقرار:** `public/` روی هر میزبان استاتیک کپی می‌شود یا `node server.mjs` اجرا می‌شود. چون ES Modules از `file://` در بسیاری از مرورگرها مسدود است، اجرای آفلاین به یک سرور محلی یا (در آینده) `serviceWorker` نیاز دارد. این محدودیت در `feasibility.md` (`T-4`) ثبت شده و در §۱۶ همین سند باز آمده است.
 
@@ -83,12 +83,12 @@
 | ماژول | خط | وابستگی‌ها | API عمومی | مسئولیت |
 |---|---|---|---|---|
 | `public/js/logic.mjs` | ۱۴۴ | هیچ | `BOARD_LAST`, `SNAKES`, `LADDERS`, `PLAYER_COLORS/EMOJIS/NAMES`, `fa`, `createGame`, `rollDice`, `jumpFor`, `currentPlayer`, `applyRoll`, `movePath`, `cellCenter`, `boardNumbers` | دامنه خالص بازی؛ بدون DOM |
-| `public/js/scene.mjs` | ۹۱۰ | `three.module.min.js`, `logic.mjs` | `createJungle(container)` → `JungleAPI` | رندر سه‌بعدی، انیمیشن، مدیریت منابع GPU |
+| `public/js/scene.mjs` | ۱۰۰۹ | `three.module.min.js`, `logic.mjs` | `createJungle(container)` → `JungleAPI` | رندر سه‌بعدی، انیمیشن، مدیریت منابع GPU |
 | `public/js/main.mjs` | ۱۸۶ | `logic.mjs`, `scene.mjs`, `audio.mjs` | (entry point — بدون export) | اتصال DOM، وضعیت بازی، جریان نوبت، ربات، debug |
 | `public/js/audio.mjs` | ۶۱ | Web Audio API | `playSound`, `isMuted`, `toggleMute` | سنتز افکت صوتی، ذخیره سکوت |
-| `server.mjs` | ۳۷ | `node:http`, `node:fs`, `node:path` | (CLI) | سرو استاتیک `public/` |
-| `public/index.html` | ۸۸ | CSS + `main.mjs` | DOM contract | ساختار صفحه و overlayهای شروع/برد |
-| `public/css/style.css` | ۳۹۶ | — | — | چیدمان واکنش‌گرا، `RTL`، `reduced-motion` |
+| `server.mjs` | ۴۴ | `node:http`, `node:fs`, `node:path` | (CLI) | سرو استاتیک `public/` |
+| `public/index.html` | ۹۱ | CSS + `main.mjs` | DOM contract | ساختار صفحه و overlayهای شروع/برد |
+| `public/css/style.css` | ۴۰۷ | — | — | چیدمان واکنش‌گرا، `RTL`، `reduced-motion`، `focus-visible` |
 
 ### ۵.۲ گراف وابستگی (بدون چرخه)
 
@@ -319,7 +319,7 @@ WebGLRenderer (antialias, DPR≤2, ACESFilmic, sRGB, PCFSoftShadowMap)
 
 ```js
 { turn, winner, positions: [{id, name, position}],
-  scene: { characters, snakes, ladders, tiles, diceFaces,
+  scene: { characters, snakes, ladders, tiles, diceFaces, reduceMotion,
            chars: [{id, position, x, y, z, inView}] },
   action: 'turn' | 'roll', dice?, result? }
 ```
@@ -341,8 +341,8 @@ WebGLRenderer (antialias, DPR≤2, ACESFilmic, sRGB, PCFSoftShadowMap)
 | خطای `localStorage` (حریم خصوصی) | `try/catch` و ادامه | `audio.mjs:4-8, 53-58` | ✅ |
 | URL نامعتبر (مثلاً `players=99`) | بازه بررسی می‌شود؛ پیش‌فرض ۲ | `main.mjs:44-45` | ✅ |
 | مسیر ناموجود در سرور | `404` | `server.mjs:28-32` | ✅ |
-| `decodeURIComponent` روی URL بدشکل | **استثنای `URIError` مهارنشده** | `server.mjs:21` | ❌ یافته این جلسه (§۱۶) |
-| مسیر خواهر (`public-evil/`) | **از گارد عبور می‌کند** | `server.mjs:24` | ❌ یافته این جلسه (§۱۶) |
+| `decodeURIComponent` روی URL بدشکل | پاسخ `400` با `try/catch` | `server.mjs:22-27` | ✅ رفع شد (§۲۰) |
+| مسیر خواهر (`public-evil/`) | با `path.relative` مسدود می‌شود؛ پاسخ `403` | `server.mjs:30-34` | ✅ رفع شد (§۲۰) |
 | انیمیشن قطع‌شده / tab مخفی | tweenها با زمان واقعی ادامه می‌یابند | `scene.mjs:264-272` | ⚠️ قابل قبول؛ تست نشده |
 
 ---
@@ -363,8 +363,8 @@ WebGLRenderer (antialias, DPR≤2, ACESFilmic, sRGB, PCFSoftShadowMap)
 | `lang="fa" dir="rtl"` | ✅ | `index.html:2` |
 | `role="status"`, `aria-live`, `aria-pressed` | ✅ | `index.html:24, 34, 15` |
 | `prefers-reduced-motion` در CSS | ✅ | `style.css:388` |
-| `prefers-reduced-motion` در انیمیشن‌های JS/سه‌بعدی | ❌ رعایت نمی‌شود | `scene.mjs` |
-| `:focus-visible` | ❌ تعریف نشده (grep در `style.css` هیچ یافته‌ای نداشت) | `style.css` |
+| `prefers-reduced-motion` در انیمیشن‌های JS/سه‌بعدی | ✅ خوانده و اعمال می‌شود: tween کوتاه + حذف حرکت تزئینی | `scene.mjs:96, 127, 307, 330-355` |
+| `:focus-visible` | ✅ تعریف شده | `style.css:398-407` |
 
 ---
 
@@ -395,13 +395,13 @@ WebGLRenderer (antialias, DPR≤2, ACESFilmic, sRGB, PCFSoftShadowMap)
 |---|---|
 | Build step | ❌ ندارد؛ فایل‌ها مستقیم سرو می‌شوند |
 | Bundler/Transpiler | ❌ ندارد |
-| نسخه‌بندی | `package.json` → `1.0.0` |
+| نسخه‌بندی | `package.json` → `1.0.1` |
 | بسته توزیع | `dist/jungle-snakes-3d-1.0.1.tgz` |
-| یکپارچگی | `SHA256SUMS` + `build-report.json`؛ هش تأییدشده: `6c922327…5056b` |
+| یکپارچگی | `SHA256SUMS` + `build-report.json`؛ هش تأییدشده: `0bc65f69…a6c6` |
 | گزارش ساخت | `build.md`, `build-report.json` |
 | مجوز | `LICENSE` (MIT) + `public/vendor/three-LICENSE` (MIT) |
 
-**تناقض مستند (تأییدشده این جلسه):** `README.md:8` پورت `4179` را می‌گوید اما پیش‌فرض `server.mjs:7` برابر `4174` است. یکی باید اصلاح شود (`T-8`).
+**تناقض مستند (رفع‌شده در §۲۰):** `README.md` پورت `4179` را می‌گفت اما پیش‌فرض `server.mjs:7` برابر `4174` است؛ `README.md` به `4174` اصلاح شد (`T-8`).
 
 ---
 
@@ -426,18 +426,18 @@ WebGLRenderer (antialias, DPR≤2, ACESFilmic, sRGB, PCFSoftShadowMap)
 
 | ID | یافته | شدت | شاهد | اقدام پیشنهادی |
 |---|---|---|---|---|
-| `A-1` | گارد مسیر سرور با `startsWith(ROOT)` قابل دور زدن با مسیر خواهر است (`public-evil`) | متوسط (سرور توسعه؛ در تولید استاتیک بی‌اثر) | `server.mjs:24`؛ این جلسه: `/app/public-evil/secret.txt` → `true` | `file === ROOT \|\| file.startsWith(ROOT + path.sep)` یا `path.relative` |
-| `A-2` | `decodeURIComponent('%')` استثنای `URIError` پرتاب می‌کند و در request handler مهار نشده | متوسط | `server.mjs:21`؛ این جلسه: `URIError: URI malformed` | `try/catch` و پاسخ `400` |
-| `A-3` | تناقض پورت `README` (4179) و `server.mjs` (4174) | کم | `README.md:8` vs `server.mjs:7` | یکی‌سازی مستندات |
+| `A-1` | گارد مسیر سرور با `startsWith(ROOT)` قابل دور زدن با مسیر خواهر بود (`public-evil`) | متوسط (سرور توسعه؛ در تولید استاتیک بی‌اثر) | `server.mjs:24` (قبل)؛ این جلسه: `/app/public-evil/secret.txt` → `true` | ✅ **رفع شد** با `path.relative` + تست HTTP واقعی (§۲۰) |
+| `A-2` | `decodeURIComponent('%')` استثنای `URIError` پرتاب می‌کرد و در request handler مهار نشده بود | متوسط | `server.mjs:21` (قبل)؛ این جلسه: `URIError: URI malformed` | ✅ **رفع شد** با `try/catch` و پاسخ `400` + تست (§۲۰) |
+| `A-3` | تناقض پورت `README` (4179) و `server.mjs` (4174) | کم | `README.md:8` vs `server.mjs:7` | ✅ **رفع شد**: `README.md` به پورت `4174` اصلاح شد (§۲۰) |
 | `A-4` | دوگانگی منبع موقعیت (`Game.players[].position` و `entry.position` در صحنه) | کم-متوسط | `main.mjs:112`، `scene.mjs:163-168` | در آینده: یک store و `render(state)` یک‌طرفه |
-| `A-5` | `scene.mjs` تک‌فایل ۹۱۰ خطی | کم | `wc -l` | در صورت رشد: تفکیک به `environment/board/animals/dice/tween` |
-| `A-6` | انیمیشن‌های JS به `prefers-reduced-motion` احترام نمی‌گذارند | کم | `scene.mjs`؛ فقط CSS پشتیبانی می‌شود | خواندن `matchMedia` و کوتاه‌کردن tweenها |
-| `A-7` | `:focus-visible` تعریف نشده | کم | grep در `style.css` | افزودن استایل تمرکز |
+| `A-5` | `scene.mjs` تک‌فایل ۱۰۰۹ خطی | کم | `wc -l` | در صورت رشد: تفکیک به `environment/board/animals/dice/tween` |
+| `A-6` | انیمیشن‌های JS به `prefers-reduced-motion` احترام نمی‌گذاشتند | کم | `scene.mjs`؛ فقط CSS پشتیبانی می‌شد | ✅ **رفع شد**: `matchMedia` + tween کوتاه + حذف حرکت تزئینی؛ `reduceMotion` در `DebugSnapshot` (§۲۰) |
+| `A-7` | `:focus-visible` تعریف نشده بود | کم | grep در `style.css` | ✅ **رفع شد**: استایل تمرکز در `style.css:398-407` (§۲۰) |
 | `A-8` | بدون PWA (`manifest`/`serviceWorker`)؛ آفلاین نیاز به سرور محلی دارد | متوسط (محصولی) | `T-4` در `feasibility.md` | تصمیم محصولی و در صورت تأیید افزودن |
 | `A-9` | کارایی واقعی موبایل اندازه‌گیری نشده | متوسط-بالا | `T-1`, `T-5` | پروفایل روی گوشی؛ در صورت نیاز کیفیت تطبیقی |
 | `A-10` | فونت `Vazirmatn` در بسته نیست | کم | `product-spec.md` §۷ | بسته‌بندی فونت یا حذف ارجاع |
-| `A-11` | مستندات قدیمی هش بسته قبلی (`6c922327…`) را نقل می‌کنند | کم | `needs.md`, `competitors.md`, `feasibility.md` | به‌روزرسانی به `6c922327…` |
-| `A-12` | خط‌شمار `scene.mjs` در `feasibility.md` (۷۷۳) با واقعیت (۹۱۰) نمی‌خواند | کم | `wc -l` این جلسه | به‌روزرسانی سند |
+| `A-11` | مستندات قدیمی هش بسته قبلی را نقل می‌کردند | کم | `needs.md`, `competitors.md`, `feasibility.md` | ✅ **رفع شد**: اسناد زنده به هش جاری `0bc65f69…a6c6` به‌روزرسانی شدند (§۲۰) |
+| `A-12` | خط‌شمار `scene.mjs` در `feasibility.md` قدیمی بود | کم | `wc -l` | ✅ **رفع شد**: عدد جاری ۱۰۰۹ در §۵.۱ و §۲۰ ثبت شد |
 
 ---
 
@@ -460,7 +460,7 @@ WebGLRenderer (antialias, DPR≤2, ACESFilmic, sRGB, PCFSoftShadowMap)
 |---|---|---|---|
 | `V-1` | تست خودکار | `npm test` | `tests 17 · pass 17 · fail 0` (≈۵۴۴ms) |
 | `V-2` | اندازه ماژول‌ها | `wc -l` | `logic 144`, `scene 910`, `main 186`, `audio 61`, `server 37`, `index 88`, `css 396` |
-| `V-3` | یکپارچگی بسته | `sha256sum dist/...tgz` | `6c922327…5056b` مطابق `SHA256SUMS` |
+| `V-3` | یکپارچگی بسته | `sha256sum dist/...tgz` | `0bc65f69…a6c6` مطابق `SHA256SUMS` |
 | `V-4` | بدون وابستگی | `node -e` روی `package.json` | `dependencies: undefined`, `devDependencies: undefined` |
 | `V-5` | دور زدن گارد مسیر | `node -e` با `path.join/normalize` | `/app/public-evil/secret.txt` از `startsWith('/app/public')` عبور کرد |
 | `V-6` | URL بدشکل | `node -e "decodeURIComponent('%')"` | `URIError: URI malformed` |
@@ -473,6 +473,42 @@ WebGLRenderer (antialias, DPR≤2, ACESFilmic, sRGB, PCFSoftShadowMap)
 
 ## ۱۹. محدودیت‌های این سند
 
-- این معماری توصیف **وضعیت موجود** است؛ هیچ تصمیم جدیدی در کد اعمال نشده است.
+- این معماری توصیف **وضعیت موجود** است؛ §۲۰ تغییرات اعمال‌شده در مرحله `development` را جدا ثبت می‌کند.
 - ارزیابی‌ها مبتنی بر خواندن کد و اجرای تست‌های Node است، نه پروفایل واقعی GPU.
 - اندازه‌گیری کارایی، سازگاری Safari و تجربه لمسی نیازمند دستگاه واقعی و مرحله `review` است.
+
+---
+
+## ۲۰. بازبینی مرحله development (۱۰ دسامبر ۲۰۲۶)
+
+این بخش بر خلاف نسخه اولیه سند، تغییرات **اعمال‌شده** در کد را ثبت می‌کند و هر ادعا شاهد اجرایی دارد.
+
+### ۲۰.۱ تغییرات اعمال‌شده
+
+| مورد | فایل | تغییر | بدهی |
+|---|---|---|---|
+| گارد مسیر | `server.mjs:29-34` | `startsWith(ROOT)` با `path.relative(ROOT, file)` + بررسی مسیر مطلق و NUL جایگزین شد | `A-1` |
+| URL بدشکل | `server.mjs:21-27` | `new URL` و `decodeURIComponent` داخل `try/catch`؛ پاسخ `400` | `A-2` |
+| پورت | `README.md:8` | `4179` → `4174` (هم‌راستا با `server.mjs:7`) | `A-3` |
+| حرکت سه‌بعدی | `public/js/scene.mjs:96,127,307,330-355` | `prefers-reduced-motion` خوانده می‌شود؛ tweenها ≤۸۰ms، حذف intro/sway/idle/fireflies، جشن کوتاه‌تر | `A-6` |
+| تمرکز | `public/css/style.css:398-407` | `:focus-visible` برای عناصر عمومی، `button` و `input` | `A-7` |
+| تست سرور | `test/integration/server.test.mjs` (۹۸ خط) | `200`/`404`، مسیر خواهر `403`، URL بدشکل `400`، NUL `403`، بقای سرور پس از درخواست‌های خصمانه | `A-1`, `A-2` |
+| نسخه و بسته | `package.json`, `dist/` | `1.0.1`؛ بسته جدید `dist/jungle-snakes-3d-1.0.1.tgz` | `PL-05` |
+
+### ۲۰.۲ شواهد
+
+| # | بررسی | دستور | نتیجه |
+|---|---|---|---|
+| `W-1` | تست کامل | `npm test` | `tests 20 · pass 20 · fail 0` (≈۱٫۵s) |
+| `W-2` | رندر مرورگری عادی (۴ بازیکن، `fast`) | `chromium-browser --headless=new … ?players=4&auto=1&debug=1&fast=1` | ۴ کاراکتر، ۱۰۰ کاشی، ۱۰ مار، ۱۰ نردبان، ۶ وجه تاس؛ `reduceMotion:false`؛ تاس واقعی مهره ببر را به خانه ۳۸ (نردبان ۲→۳۸) برد |
+| `W-3` | رندر با `prefers-reduced-motion` | همان دستور + `--force-prefers-reduced-motion` | `reduceMotion:true`؛ یک تاس واقعی مهره را به خانه ۱ برد |
+| `W-4` | تشخیص گارد قدیمی | `node -e` روی `path.join/normalize` | مسیر خواهر از `startsWith('/app/public')` عبور می‌کرد (رفتار قبل از اصلاح) |
+| `W-5` | یکپارچگی بسته | `sha256sum dist/...tgz` | `0bc65f69…a6c6` مطابق `SHA256SUMS`؛ هش نهایی همیشه در `SHA256SUMS` است و با هر بازسازی تغییر می‌کند |
+
+اجرای مرورگری با WebGL نرم‌افزاری (`SwiftShader`) انجام شد؛ شاهد «اجرا و درستی جریان» است، نه FPS گوشی.
+
+### ۲۰.۳ آنچه هنوز باز است
+
+- FPS روی گوشی واقعی، Safari/iOS و کیفیت بصری (`A-9`) همچنان اندازه‌گیری نشده‌اند.
+- PWA (`A-8`)، دوگانگی موقعیت (`A-4`) و تفکیک `scene.mjs` (`A-5`) باز هستند.
+- در همین بازه، جلسه هم‌زمان دیگری در همین مخزن دارایی `Fox.glb` و `GLTFLoader` را اضافه کرد (`public/assets/`، `public/vendor/loaders/`). آن تغییرات متعلق به این مرحله نیستند و این سند فقط وجود آن‌ها را ثبت می‌کند؛ بسته توزیع باید پیش از انتشار نهایی دوباره ساخته شود.
