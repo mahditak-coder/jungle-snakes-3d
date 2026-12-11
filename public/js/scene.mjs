@@ -44,9 +44,22 @@ export function createJungle(container) {
 
   const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 120);
   const camBase = new THREE.Vector3();
+  const cam = { zoom: 1, theta: 0, phi: THREE.MathUtils.degToRad(38), tilt: THREE.MathUtils.degToRad(38), base: 20 };
   const introStart = performance.now();
   const introFrom = new THREE.Vector3(0, 24, 30);
   let introDone = false;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  function updateCamera() {
+    const radius = cam.base * cam.zoom;
+    camera.position.set(
+      Math.sin(cam.theta) * Math.cos(cam.phi) * radius,
+      Math.sin(cam.phi) * radius,
+      Math.cos(cam.theta) * Math.cos(cam.phi) * radius
+    );
+    camera.lookAt(0, 0.2, 0);
+    camBase.copy(camera.position);
+  }
 
   scene.add(new THREE.HemisphereLight(0xc8ffdd, 0x2a1a0d, 0.85));
   const sun = new THREE.DirectionalLight(0xffe0b0, 2.4);
@@ -103,13 +116,10 @@ export function createJungle(container) {
     const vFov = THREE.MathUtils.degToRad(camera.fov);
     const distV = FRAME_RADIUS / Math.tan(vFov / 2);
     const distH = FRAME_RADIUS / (Math.tan(vFov / 2) * aspect);
-    const dist = Math.max(distV, distH) * 1.02;
-    const tilt = THREE.MathUtils.degToRad(38);
-    camera.position.set(0, Math.sin(tilt) * dist, Math.cos(tilt) * dist);
-    camera.lookAt(0, 0.2, 0);
+    cam.base = Math.max(distV, distH) * 1.02;
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
-    camBase.copy(camera.position);
+    updateCamera();
   }
 
   function resize() {
@@ -119,6 +129,50 @@ export function createJungle(container) {
   frameCamera();
   const observer = new ResizeObserver(resize);
   observer.observe(container);
+
+  // Camera controls: drag to orbit, wheel/pinch to zoom, double-tap to reset.
+  const pointers = new Map();
+  let pinchStart = null;
+  const canvas = renderer.domElement;
+  canvas.addEventListener('pointerdown', (event) => {
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    canvas.setPointerCapture?.(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    const previous = pointers.get(event.pointerId);
+    if (!previous) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const distance = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchStart) cam.zoom = clamp(cam.zoom * (pinchStart / Math.max(distance, 1)), 0.45, 2.6);
+      pinchStart = distance;
+      return;
+    }
+    if (pointers.size === 1) {
+      cam.theta -= (event.clientX - previous.x) * 0.006;
+      cam.phi = clamp(cam.phi + (event.clientY - previous.y) * 0.004, 0.2, 1.35);
+    }
+  });
+  const endPointer = (event) => {
+    pointers.delete(event.pointerId);
+    if (pointers.size < 2) pinchStart = null;
+  };
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener(
+    'wheel',
+    (event) => {
+      event.preventDefault();
+      cam.zoom = clamp(cam.zoom * (1 + event.deltaY * 0.0012), 0.45, 2.6);
+    },
+    { passive: false }
+  );
+  canvas.addEventListener('dblclick', () => {
+    cam.zoom = 1;
+    cam.theta = 0;
+    cam.phi = cam.tilt;
+  });
 
   function tween(duration, update) {
     if (fast) {
@@ -376,8 +430,8 @@ export function createJungle(container) {
       camera.lookAt(0, 0.2, 0);
       if (k >= 1) introDone = true;
     } else if (!reduceMotion) {
-      camera.position.x = camBase.x + Math.sin(t * 0.25) * 0.2;
-      camera.position.y = camBase.y + Math.sin(t * 0.35) * 0.08;
+      updateCamera();
+      camera.position.y += Math.sin(t * 0.35) * 0.05;
       camera.lookAt(0, 0.2, 0);
     }
 
