@@ -133,6 +133,11 @@ export function createJungle(container) {
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   let disposed = false;
   let rolling = false;
+  let frames = 0;
+  let fpsClock = performance.now();
+  let fps = 0;
+  let lowFpsSince = null;
+  let autoDowngraded = false;
 
   function frameCamera() {
     const aspect = container.clientWidth / container.clientHeight || 1;
@@ -520,7 +525,7 @@ export function createJungle(container) {
         model: entry.modelKind
       };
     });
-    return { quality, characters: chars.length, snakes: snakes.length, ladders: ladders.length, tiles: board.tiles, diceFaces: Object.keys(dice.faces).length, reduceMotion, chars };
+    return { quality, fps, drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, autoDowngraded, characters: chars.length, snakes: snakes.length, ladders: ladders.length, tiles: board.tiles, diceFaces: Object.keys(dice.faces).length, reduceMotion, chars };
   }
 
   function dispose() {
@@ -551,32 +556,39 @@ function buildGround(scene) {
 }
 
 function buildTrees(scene, count = 34) {
-  const trunkMat = MAT(0x6b4226);
-  const leafMats = [MAT(0x2e7d32), MAT(0x3f9142), MAT(0x1f5f2a), MAT(0x57a05a)];
   let seed = 7;
   const rand = () => {
     seed = (seed * 9301 + 49297) % 233280;
     return seed / 233280;
   };
+  const trunkMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.28, 1, 7), MAT(0x6b4226), count);
+  const crownMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), MAT(0x2e7d32), count * 3);
+  const matrix = new THREE.Matrix4();
+  const position = new THREE.Vector3();
+  const scale = new THREE.Vector3();
+  const quaternion = new THREE.Quaternion();
+  const palette = [new THREE.Color(0x2e7d32), new THREE.Color(0x3f9142), new THREE.Color(0x1f5f2a), new THREE.Color(0x57a05a)];
+  let crownIndex = 0;
   for (let i = 0; i < count; i += 1) {
     const angle = (i / count) * Math.PI * 2 + rand() * 0.2;
     const radius = 11.5 + rand() * 10;
     const height = 3.5 + rand() * 4.5;
-    const tree = new THREE.Group();
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, height, 7), trunkMat);
-    trunk.position.y = height / 2;
-    trunk.castShadow = true;
-    tree.add(trunk);
+    position.set(Math.cos(angle) * radius, height / 2, Math.sin(angle) * radius);
+    scale.set(1, height, 1);
+    matrix.compose(position, quaternion, scale);
+    trunkMesh.setMatrixAt(i, matrix);
     for (let j = 0; j < 3; j += 1) {
-      const crown = new THREE.Mesh(new THREE.SphereGeometry(1.1 + rand() * 0.7, 10, 8), leafMats[(i + j) % leafMats.length]);
-      crown.position.set((rand() - 0.5) * 1.1, height + j * 0.5, (rand() - 0.5) * 1.1);
-      crown.scale.y = 0.85;
-      crown.castShadow = true;
-      tree.add(crown);
+      position.set(Math.cos(angle) * radius + (rand() - 0.5) * 1.1, height + j * 0.5, Math.sin(angle) * radius + (rand() - 0.5) * 1.1);
+      scale.set(1.1 + rand() * 0.7, (1.1 + rand() * 0.7) * 0.85, 1.1 + rand() * 0.7);
+      matrix.compose(position, quaternion, scale);
+      crownMesh.setMatrixAt(crownIndex, matrix);
+      crownMesh.setColorAt(crownIndex, palette[(i + j) % palette.length]);
+      crownIndex += 1;
     }
-    tree.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-    scene.add(tree);
   }
+  trunkMesh.castShadow = true;
+  crownMesh.castShadow = true;
+  scene.add(trunkMesh, crownMesh);
 }
 
 function buildJungleDetails(scene) {
