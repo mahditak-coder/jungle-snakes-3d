@@ -185,6 +185,12 @@ els.playersChoice.addEventListener('click', (event) => {
   }
 });
 
+document.getElementById('quality')?.addEventListener('click', () => {
+  const current = localStorage.getItem('jungle-quality') || 'high';
+  localStorage.setItem('jungle-quality', current === 'high' ? 'low' : 'high');
+  window.location.reload();
+});
+
 els.sound.textContent = isMuted() ? '🔇' : '🔊';
 els.sound.setAttribute('aria-pressed', String(isMuted()));
 els.turn.textContent = 'برای شروع، دکمه شروع ماجراجویی را بزن';

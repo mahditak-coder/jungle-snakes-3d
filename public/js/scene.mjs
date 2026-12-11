@@ -32,13 +32,18 @@ function slot(index) {
 }
 
 export function createJungle(container) {
+  const quality =
+    (typeof localStorage !== 'undefined' && localStorage.getItem('jungle-quality')) ||
+    new URLSearchParams(window.location.search).get('quality') ||
+    'high';
+  const lowQuality = quality === 'low';
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(lowQuality ? 1 : Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !lowQuality;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
 
@@ -84,12 +89,12 @@ export function createJungle(container) {
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(container.clientWidth, container.clientHeight), 0.5, 0.55, 0.88);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(container.clientWidth, container.clientHeight), lowQuality ? 0.22 : 0.5, 0.55, 0.88);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
   buildGround(scene);
-  buildTrees(scene);
+  buildTrees(scene, lowQuality ? 18 : 34);
   buildJungleDetails(scene);
   const board = buildBoard(scene);
   const snakes = buildSnakes(scene);
@@ -97,8 +102,8 @@ export function createJungle(container) {
   buildTemple(scene);
   buildAmbientCreatures(scene);
   const dice = buildDice(scene);
-  const fireflies = buildFireflies(scene);
-  const leaves = buildLeaves(scene);
+  const fireflies = buildFireflies(scene, lowQuality ? 24 : 60);
+  const leaves = buildLeaves(scene, lowQuality ? 10 : 26);
 
   const characters = new Map();
   const tweens = [];
@@ -515,7 +520,7 @@ export function createJungle(container) {
         model: entry.modelKind
       };
     });
-    return { characters: chars.length, snakes: snakes.length, ladders: ladders.length, tiles: board.tiles, diceFaces: Object.keys(dice.faces).length, reduceMotion, chars };
+    return { quality, characters: chars.length, snakes: snakes.length, ladders: ladders.length, tiles: board.tiles, diceFaces: Object.keys(dice.faces).length, reduceMotion, chars };
   }
 
   function dispose() {
@@ -545,7 +550,7 @@ function buildGround(scene) {
   scene.add(clearing);
 }
 
-function buildTrees(scene) {
+function buildTrees(scene, count = 34) {
   const trunkMat = MAT(0x6b4226);
   const leafMats = [MAT(0x2e7d32), MAT(0x3f9142), MAT(0x1f5f2a), MAT(0x57a05a)];
   let seed = 7;
@@ -553,8 +558,8 @@ function buildTrees(scene) {
     seed = (seed * 9301 + 49297) % 233280;
     return seed / 233280;
   };
-  for (let i = 0; i < 34; i += 1) {
-    const angle = (i / 34) * Math.PI * 2 + rand() * 0.2;
+  for (let i = 0; i < count; i += 1) {
+    const angle = (i / count) * Math.PI * 2 + rand() * 0.2;
     const radius = 11.5 + rand() * 10;
     const height = 3.5 + rand() * 4.5;
     const tree = new THREE.Group();
@@ -900,10 +905,10 @@ function pipTexture(value) {
   return texture;
 }
 
-function buildLeaves(scene) {
+function buildLeaves(scene, count = 26) {
   const group = new THREE.Group();
   const colors = [0x7bd389, 0xa8e6a1, 0xffd166, 0x63c76a];
-  for (let i = 0; i < 26; i += 1) {
+  for (let i = 0; i < count; i += 1) {
     const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.09), new THREE.MeshBasicMaterial({ color: colors[i % colors.length], side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
     leaf.userData.baseX = (Math.random() - 0.5) * 15;
     leaf.userData.phase = Math.random() * 5.8;
@@ -916,13 +921,13 @@ function buildLeaves(scene) {
   return group;
 }
 
-function buildFireflies(scene) {  const group = new THREE.Group();
+function buildFireflies(scene, count = 60) {  const group = new THREE.Group();
   let seed = 11;
   const rand = () => {
     seed = (seed * 9301 + 49297) % 233280;
     return seed / 233280;
   };
-  for (let i = 0; i < 60; i += 1) {
+  for (let i = 0; i < count; i += 1) {
     const sprite = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.6 }));
     const angle = rand() * Math.PI * 2;
     const radius = 6 + rand() * 12;
