@@ -1,6 +1,10 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from '../vendor/utils/SkeletonUtils.js';
+import { EffectComposer } from '../vendor/postprocessing/EffectComposer.js';
+import { RenderPass } from '../vendor/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from '../vendor/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from '../vendor/postprocessing/OutputPass.js';
 import { SNAKES, LADDERS, cellCenter, PLAYER_COLORS } from './logic.mjs';
 
 const TILE = 1.1;
@@ -77,6 +81,12 @@ export function createJungle(container) {
   const glow = new THREE.PointLight(0xffb703, 30, 22, 2);
   glow.position.set(-5, 3, -5);
   scene.add(glow);
+
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(container.clientWidth, container.clientHeight), 0.5, 0.55, 0.88);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
 
   buildGround(scene);
   buildTrees(scene);
@@ -512,6 +522,7 @@ export function createJungle(container) {
     disposed = true;
     observer.disconnect();
     disposeObject(scene);
+    composer.dispose();
     renderer.dispose();
     renderer.domElement.remove();
   }
