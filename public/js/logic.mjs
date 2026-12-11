@@ -31,9 +31,9 @@ export const LADDERS = {
   78: 98
 };
 
-export const PLAYER_COLORS = ['#ff8a3d', '#63c76a', '#5aa9e6', '#ffd166'];
-export const PLAYER_EMOJIS = ['🦊', '🦊', '🦊', '🦊'];
-export const PLAYER_NAMES = ['روباه آتشین', 'روباه برگ', 'روباه یخی', 'روباه طلایی'];
+export const PLAYER_COLORS = ['#ff8a3d', '#c98b5e', '#7aa7ff', '#4cd137'];
+export const PLAYER_EMOJIS = ['🐯', '🐵', '🐘', '🦜'];
+export const PLAYER_NAMES = ['ببر', 'میمون', 'فیل', 'طوطی'];
 
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 export function fa(value) {

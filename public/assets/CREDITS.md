@@ -12,3 +12,10 @@
 
 - **Three.js** و ماژول‌های `GLTFLoader`، `BufferGeometryUtils` و `SkeletonUtils` از مخزن three.js.
   - مجوز: MIT (فایل `vendor/three-LICENSE`).
+
+## مدل‌های حیوانات (Cube Pets)
+
+- **animal-tiger.glb، animal-monkey.glb، animal-elephant.glb، animal-parrot.glb**
+  - منبع: https://github.com/shorepine/kenney (پک Cube Pets از Kenney)
+  - مجوز: **CC0 1.0** (Kenney.nl)
+  - تغییرات: نرمال‌سازی اندازه و ارتفاع، سایه‌پذیری.

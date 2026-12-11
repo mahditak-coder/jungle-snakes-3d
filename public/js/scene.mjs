@@ -93,15 +93,23 @@ export function createJungle(container) {
   const characters = new Map();
   const tweens = [];
   const clock = new THREE.Clock();
-  let foxTemplate = null;
+  const animalFiles = ['animal-tiger.glb', 'animal-monkey.glb', 'animal-elephant.glb', 'animal-parrot.glb'];
+  const animalModels = [];
+  const modelLoader = new GLTFLoader();
   let lastCharacterList = [];
-  new GLTFLoader()
-    .loadAsync(new URL('../assets/models/Fox.glb', import.meta.url).href)
-    .then((gltf) => {
-      foxTemplate = gltf;
-      if (lastCharacterList.length) setCharacters(lastCharacterList);
-    })
-    .catch((error) => console.warn('[3D] Fox model failed, using procedural animals:', error.message));
+  Promise.all(
+    animalFiles.map((file) =>
+      modelLoader
+        .loadAsync(new URL(`../assets/models/${file}`, import.meta.url).href)
+        .catch((error) => {
+          console.warn('[3D] model failed:', file, error.message);
+          return null;
+        })
+    )
+  ).then((loaded) => {
+    loaded.forEach((gltf, index) => (animalModels[index] = gltf));
+    if (lastCharacterList.length) setCharacters(lastCharacterList);
+  });
   // Automation mode (?fast=1): resolve animation tweens immediately so DOM
   // checks can verify the game wiring without waiting for frames.
   const fast = new URLSearchParams(window.location.search).get('fast') === '1';
@@ -201,32 +209,21 @@ export function createJungle(container) {
       let group;
       let mixer = null;
       let actions = null;
-      if (foxTemplate) {
-        group = cloneSkeleton(foxTemplate.scene);
+      let modelKind = 'procedural';
+      const gltf = animalModels[index % animalFiles.length];
+      if (gltf) {
+        modelKind = 'glb';
+        group = cloneSkeleton(gltf.scene);
         const box = new THREE.Box3().setFromObject(group);
         const size = box.getSize(new THREE.Vector3());
-        const scale = 0.95 / Math.max(size.y, 0.001);
+        const scale = 1.05 / Math.max(size.y, 0.001);
         group.scale.setScalar(scale);
         const scaled = new THREE.Box3().setFromObject(group);
         group.position.y -= scaled.min.y;
-        const tint = new THREE.Color(FOX_TINTS[index % FOX_TINTS.length]);
+        group.rotation.y = Math.PI;
         group.traverse((node) => {
-          if (!node.isMesh) return;
-          node.castShadow = true;
-          node.material = node.material.clone();
-          if (node.material.color) node.material.color.multiply(tint);
+          if (node.isMesh) node.castShadow = true;
         });
-        mixer = new THREE.AnimationMixer(group);
-        const clips = Object.fromEntries(foxTemplate.animations.map((clip) => [clip.name, clip]));
-        const idleClip = clips.Survey || foxTemplate.animations[0];
-        const walkClip = clips.Walk || idleClip;
-        const runClip = clips.Run || walkClip;
-        actions = {
-          idle: mixer.clipAction(idleClip),
-          walk: mixer.clipAction(walkClip),
-          run: mixer.clipAction(runClip)
-        };
-        actions.idle.play();
       } else {
         group = buildAnimal(character.animal || index);
         group.scale.setScalar(1.25);
@@ -249,6 +246,7 @@ export function createJungle(container) {
         index,
         mixer,
         actions,
+        modelKind,
         position: previousPositions.get(character.id) || 0,
         legs: group.userData.legs || [],
         head: group.userData.head,
@@ -492,7 +490,7 @@ export function createJungle(container) {
         y: Number(entry.group.position.y.toFixed(2)),
         z: Number(entry.group.position.z.toFixed(2)),
         inView: Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1 && projected.z < 1,
-        model: entry.mixer ? 'animated-glb' : 'procedural'
+        model: entry.modelKind
       };
     });
     return { characters: chars.length, snakes: snakes.length, ladders: ladders.length, tiles: board.tiles, diceFaces: Object.keys(dice.faces).length, reduceMotion, chars };
