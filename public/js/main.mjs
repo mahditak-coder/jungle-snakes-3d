@@ -1,4 +1,4 @@
-import { createGame, applyRoll, rollDice, currentPlayer, movePath, fa } from './logic.mjs';
+import { createGame, applyRoll, rollDice, currentPlayer, movePath, fa, aiDelay, serializeGame, deserializeGame } from './logic.mjs';
 import { createJungle } from './scene.mjs';
 import { playSound, isMuted, toggleMute, startMusic } from './audio.mjs';
 
@@ -23,10 +23,13 @@ const els = {
   settings: $('settings'),
   sound: $('sound'),
   playersChoice: $('players-choice'),
+  difficultyChoice: $('difficulty-choice'),
+  resume: $('resume-button'),
   computer: $('computer')
 };
 
-const settings = { players: 2, computer: false };
+const settings = { players: 2, computer: false, difficulty: 'normal' };
+const SAVE_KEY = 'jungle-save';
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 let game = null;
@@ -80,7 +83,7 @@ function updateTurn() {
   els.turn.style.borderColor = player.color;
   setRollEnabled(!player.computer);
   clearTimeout(autoTimer);
-  if (player.computer && !game.winner) autoTimer = setTimeout(doRoll, 1200);
+  if (player.computer && !game.winner) autoTimer = setTimeout(doRoll, aiDelay(settings.difficulty));
   writeDebug({ action: 'turn' });
 }
 
@@ -115,6 +118,11 @@ async function doRoll() {
   }
   for (const player of game.players) jungle.setCharacterPosition(player.id, player.position);
   log(result.message, result.jump.type === 'snake' ? 'snake' : result.jump.type === 'ladder' ? 'ladder' : result.won ? 'win' : '');
+  try {
+    localStorage.setItem(SAVE_KEY, serializeGame(game));
+  } catch {
+    /* ignore */
+  }
   animating = false;
   writeDebug({ action: 'roll', dice, result: { final: result.final, jump: result.jump.type, won: result.won } });
   if (result.won) {
@@ -140,6 +148,11 @@ function startGame() {
   els.start.hidden = true;
   els.win.hidden = true;
   els.log.replaceChildren();
+  try {
+    localStorage.removeItem(SAVE_KEY);
+  } catch {
+    /* ignore */
+  }
   game = createGame(settings);
   jungle.setCharacters(game.players.map((p, index) => ({ id: p.id, animal: index })));
   for (const player of game.players) jungle.setCharacterPosition(player.id, 0);
@@ -176,6 +189,28 @@ els.sound.addEventListener('click', () => {
 els.computer.addEventListener('change', () => {
   settings.computer = els.computer.checked;
 });
+els.difficultyChoice.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-difficulty]');
+  if (!button) return;
+  settings.difficulty = button.dataset.difficulty;
+  for (const chip of els.difficultyChoice.querySelectorAll('button')) chip.setAttribute('aria-pressed', String(chip === button));
+});
+
+els.resume.addEventListener('click', () => {
+  let saved = null;
+  try {
+    saved = deserializeGame(localStorage.getItem(SAVE_KEY) || '');
+  } catch {
+    saved = null;
+  }
+  if (!saved) return;
+  game = saved;
+  els.start.hidden = true;
+  jungle.setCharacters(game.players.map((player, index) => ({ id: player.id, animal: index })));
+  for (const player of game.players) jungle.setCharacterPosition(player.id, player.position);
+  updateTurn();
+});
+
 els.playersChoice.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-players]');
   if (!button) return;
@@ -200,3 +235,9 @@ if (params.get('auto') === '1') {
   setTimeout(doRoll, 600);
 }
 await sleep(0);
+
+try {
+  if (deserializeGame(localStorage.getItem(SAVE_KEY) || '')) els.resume.hidden = false;
+} catch {
+  /* ignore */
+}

@@ -142,3 +142,46 @@ export function boardNumbers() {
   }
   return numbers;
 }
+
+export const AI_LEVELS = {
+  easy: { label: 'آسان', delay: 1700, style: 'کنجکاو' },
+  normal: { label: 'متوسط', delay: 1100, style: 'رقابتی' },
+  hard: { label: 'سخت', delay: 650, style: 'حسابگر' }
+};
+
+/** سطح سختی فقط رفتار و زمان‌بندی را عوض می‌کند؛ تاس هرگز دست‌کاری نمی‌شود. */
+export function aiDelay(difficulty = 'normal') {
+  return (AI_LEVELS[difficulty] || AI_LEVELS.normal).delay;
+}
+
+export function serializeGame(game) {
+  return JSON.stringify({ v: 1, players: game.players, turn: game.turn, winner: game.winner, rolls: game.rolls, history: game.history });
+}
+
+export function deserializeGame(text) {
+  try {
+    const data = JSON.parse(text);
+    if (!data || data.v !== 1) return null;
+    if (!Array.isArray(data.players) || data.players.length < 1 || data.players.length > 4) return null;
+    const players = data.players.map((player) => ({
+      id: Number(player.id),
+      name: String(player.name || ''),
+      emoji: String(player.emoji || '🐯'),
+      color: String(player.color || '#ff8a3d'),
+      position: Number(player.position) || 0,
+      computer: Boolean(player.computer)
+    }));
+    if (players.some((player) => !player.id || !Number.isFinite(player.position) || player.position < 0 || player.position > 100)) return null;
+    const turn = Number(data.turn) || 0;
+    if (turn < 0 || turn >= players.length) return null;
+    return {
+      players,
+      turn,
+      winner: data.winner || null,
+      rolls: Number(data.rolls) || 0,
+      history: Array.isArray(data.history) ? data.history : []
+    };
+  } catch {
+    return null;
+  }
+}

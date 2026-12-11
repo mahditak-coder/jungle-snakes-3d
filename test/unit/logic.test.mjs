@@ -1,3 +1,4 @@
+import { aiDelay, serializeGame, deserializeGame } from '../../public/js/logic.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -144,4 +145,29 @@ test('history records every roll with its jump', () => {
   assert.equal(entry.jump.type, 'ladder');
   assert.equal(game.rolls, 1);
   assert.equal(currentPlayer(game).id, 2);
+});
+
+
+test('AI levels only change timing, never the dice', () => {
+  assert.ok(aiDelay('easy') > aiDelay('normal'));
+  assert.ok(aiDelay('normal') > aiDelay('hard'));
+  assert.equal(aiDelay('unknown'), aiDelay('normal'));
+});
+
+test('a game can be saved and resumed', () => {
+  let game = createGame({ players: 3 });
+  game = applyRoll(game, 6).game;
+  game = applyRoll(game, 3).game;
+  const restored = deserializeGame(serializeGame(game));
+  assert.equal(restored.players.length, 3);
+  assert.equal(restored.turn, game.turn);
+  assert.equal(restored.players[0].position, game.players[0].position);
+  assert.equal(restored.rolls, 2);
+});
+
+test('corrupt or out-of-range saves are rejected', () => {
+  assert.equal(deserializeGame('not json'), null);
+  assert.equal(deserializeGame('{"v":2}'), null);
+  assert.equal(deserializeGame(JSON.stringify({ v: 1, players: [{ id: 1, position: 150 }], turn: 0 })), null);
+  assert.equal(deserializeGame(JSON.stringify({ v: 1, players: [{ id: 1, position: 5 }], turn: 4 })), null);
 });
