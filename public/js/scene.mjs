@@ -224,6 +224,17 @@ export function createJungle(container) {
         group.traverse((node) => {
           if (node.isMesh) node.castShadow = true;
         });
+        mixer = new THREE.AnimationMixer(group);
+        const clips = Object.fromEntries(gltf.animations.map((clip) => [clip.name, clip]));
+        const pick = (...names) => names.map((name) => clips[name]).find(Boolean) || gltf.animations[0];
+        actions = {
+          idle: mixer.clipAction(pick('idle')),
+          walk: mixer.clipAction(pick('walk', 'run')),
+          run: mixer.clipAction(pick('run', 'walk')),
+          happy: mixer.clipAction(pick('dance', 'gesture-positive')),
+          sad: mixer.clipAction(pick('gesture-negative'))
+        };
+        actions.idle.play();
       } else {
         group = buildAnimal(character.animal || index);
         group.scale.setScalar(1.25);
@@ -325,7 +336,8 @@ export function createJungle(container) {
       entry.group.position.y = 0.2 + (type === 'snake' ? Math.sin(Math.PI * t) * -0.05 + wave : t * 0.2 + Math.sin(Math.PI * t) * 0.45);
     });
     entry.position = target;
-    playAction(entry, 'idle');
+    playAction(entry, type === 'snake' ? 'sad' : 'happy');
+    setTimeout(() => playAction(entry, 'idle'), 950);
     burst(entry.group.position);
   }
 
