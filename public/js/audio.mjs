@@ -51,6 +51,8 @@ export function isMuted() {
 
 export function toggleMute() {
   muted = !muted;
+  if (muted) stopMusic();
+  else startMusic();
   try {
     localStorage.setItem('snakes-muted', muted ? '1' : '0');
   } catch {
@@ -58,4 +60,42 @@ export function toggleMute() {
   }
   if (!muted) playSound('click');
   return muted;
+}
+
+let musicTimer = null;
+let musicMaster = null;
+
+/** موسیقی محیطی جنگل با نت‌های پنتاتونیک (بدون فایل صوتی خارجی). */
+export function startMusic() {
+  if (muted || musicTimer) return;
+  const audio = ensure();
+  if (!audio) return;
+  if (!musicMaster) {
+    musicMaster = audio.createGain();
+    musicMaster.gain.value = 0.045;
+    musicMaster.connect(audio.destination);
+  }
+  const notes = [196, 246.94, 293.66, 392, 329.63, 246.94, 220, 293.66];
+  let index = 0;
+  musicTimer = setInterval(() => {
+    if (muted) return;
+    const frequency = notes[index % notes.length];
+    index += 1;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = frequency;
+    const now = audio.currentTime;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.06, now + 0.5);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+    osc.connect(gain).connect(musicMaster);
+    osc.start(now);
+    osc.stop(now + 2.2);
+  }, 1400);
+}
+
+export function stopMusic() {
+  clearInterval(musicTimer);
+  musicTimer = null;
 }

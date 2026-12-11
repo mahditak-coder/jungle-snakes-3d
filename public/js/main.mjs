@@ -1,6 +1,6 @@
 import { createGame, applyRoll, rollDice, currentPlayer, movePath, fa } from './logic.mjs';
 import { createJungle } from './scene.mjs';
-import { playSound, isMuted, toggleMute } from './audio.mjs';
+import { playSound, isMuted, toggleMute, startMusic } from './audio.mjs';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -145,6 +145,7 @@ function startGame() {
   for (const player of game.players) jungle.setCharacterPosition(player.id, 0);
   els.diceValue.textContent = '؟';
   updateTurn();
+  startMusic();
   log('ماجراجویی شروع شد! تاس بریز 🎲');
 }
 
